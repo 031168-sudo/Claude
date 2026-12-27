@@ -1,0 +1,29 @@
+name: RuStore publish
+
+# Публикация версии в RuStore через Public API.
+# Запуск: изменить .github/rustore-trigger.txt (первое слово — inspect, prepare или submit)
+# и запушить в release/2.0.
+on:
+  push:
+    branches: [ release/2.0 ]
+    paths: [ '.github/rustore-trigger.txt' ]
+
+jobs:
+  rustore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update RuStore
+        env:
+          RUSTORE_KEY_ID: ${{ secrets.RUSTORE_KEY_ID }}
+          RUSTORE_PRIVATE_KEY: ${{ secrets.RUSTORE_PRIVATE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          MODE=$(head -1 .github/rustore-trigger.txt | awk '{print $1}')
+          echo "mode=$MODE"
+          if [ -z "$RUSTORE_KEY_ID" ] || [ -z "$RUSTORE_PRIVATE_KEY" ]; then
+            echo "::error::Нужны секреты RUSTORE_KEY_ID и RUSTORE_PRIVATE_KEY (RuStore Console -> Компания -> API RuStore)"
+            exit 1
+          fi
+          pip3 install --quiet --break-system-packages cryptography requests 2>/dev/null || pip3 install --quiet cryptography requests
+          python3 tools/rustore_store.py "$MODE"
