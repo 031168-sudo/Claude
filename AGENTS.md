@@ -38,6 +38,13 @@
 Секреты подписи Android: `RELEASE_KEYSTORE_BASE64`,
 `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
 
+Публикация в RuStore — `.github/workflows/rustore.yml` + `tools/rustore_store.py`
+(режим в `.github/rustore-trigger.txt`: `inspect` / `prepare` / `submit`),
+секреты `RUSTORE_KEY_ID`, `RUSTORE_PRIVATE_KEY`; тексты и скриншоты —
+`docs/rustore/`. В App Store — `.github/workflows/asc-store.yml` +
+`tools/asc_store.py` (`.github/asc-store-trigger.txt`), состояние —
+`asc-inspect.yml`; секреты `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
+
 `.github/workflows/ios.yml` — macOS-раннер (`macos-15`), собирает подписанный
 IPA. В TestFlight уходит по галочке при ручном запуске или когда изменён
 `.github/testflight-trigger.txt`. Секреты: `IOS_DISTRIBUTION_P12`,
@@ -85,8 +92,11 @@ IPA. В TestFlight уходит по галочке при ручном запу
 
 ## 7. Публикация
 
-- RuStore: `ru.alfanomy.mapp`.
-- App Store: `id6814783331`.
+- RuStore: `ru.alfanomy.mapp`, appId `2063747907`. Версия 2.0 (APK
+  `versionCode 100`) 27.12.2026 отправлена на модерацию (`AUTO_CHECK`),
+  публикация `INSTANTLY` — после проверки выйдет автоматически.
+- App Store: `id6814783331`. Версия 2.0 (build 46) 27.12.2026 отправлена
+  на проверку, статус `WAITING_FOR_REVIEW`.
 - Google Play не используется: старый аккаунт закрыт за неактивность,
   антифрод блокирует новый. Регистрация организации по D-U-N-S — резерв.
 

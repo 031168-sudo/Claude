@@ -33,7 +33,22 @@ CI (`.github/workflows/android.yml`) собирает APK на каждый пу
 `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` — ключ App Store Connect API той же команды Apple, где
 лежит приложение `ru.alfanomy.mapp`. После загрузки `.github/scripts/asc_distribute.py` ждёт
 обработки, добавляет сборку во внешние группы тестировщиков и отправляет на проверку Apple.
-В App Store (для всех) версию отправляет человек в App Store Connect.
+
+Версия для App Store готовится и отправляется через `.github/workflows/asc-store.yml`
+(`tools/asc_store.py`, тексты — `docs/appstore/metadata.json`; режим задаётся в
+`.github/asc-store-trigger.txt`: `prepare` или `submit`). Состояние карточки —
+`.github/workflows/asc-inspect.yml` (`tools/asc_inspect.py`).
+
+## RuStore
+
+Публикация в RuStore идёт через Public API: `.github/workflows/rustore.yml`
+(`tools/rustore_store.py`), режим задаётся первой строкой
+`.github/rustore-trigger.txt` (`inspect`, `prepare` или `submit`). Нужны секреты
+`RUSTORE_KEY_ID` и `RUSTORE_PRIVATE_KEY` (ключ из RuStore Console → Компания →
+API RuStore). Тексты — `docs/rustore/metadata.json`, скриншоты —
+`docs/rustore/screenshots/`, APK берётся из последнего release-архива
+`v2.0-test-*`. Для `public-api-m.rustore.ru` в `docs/rustore/` лежит
+Russian Trusted Root CA.
 
 ## Версии и релизы
 
@@ -44,7 +59,9 @@ CI (`.github/workflows/android.yml`) собирает APK на каждый пу
   (pre-release) тестовую сборку `v<версия>-test-<номер сборки>`.
 - Когда версия проверена, ветка вливается в `main` через pull request, на коммит
   ставится тег `v<версия>`, и CI выкладывает финальный GitHub Release с APK.
-- В RuStore и App Store CI ничего не загружает — это делается вручную.
+- Публикация в App Store и RuStore запускается вручную через trigger-файлы
+  (`.github/asc-store-trigger.txt`, `.github/rustore-trigger.txt`) и workflow
+  App Store Connect API / RuStore Public API.
 - Номер версии (`versionName` в `app/build.gradle`, `MARKETING_VERSION` в
   `ios/project.yml`) меняется вручную; номер сборки ставит GitHub Actions.
 
