@@ -11,6 +11,7 @@
   RUSTORE_PRIVATE_KEY  — приватный ключ (PEM или base64 PKCS#8)
   GITHUB_TOKEN         — токен GitHub Actions (для скачивания APK из Releases)
 """
+import atexit
 import base64
 import json
 import os
@@ -22,12 +23,25 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import certifi
+
+# public-api-m.rustore.ru подписан Russian Trusted Root CA — его нет в стандартном
+# наборе сертификатов GitHub Actions, добавляем корневой сертификат к certifi.
+ROOT = Path(__file__).resolve().parents[1]
+_CA_BUNDLE = Path(tempfile.gettempdir()) / "rustore_ca_bundle.pem"
+_CA_BUNDLE.write_bytes(
+    Path(certifi.where()).read_bytes()
+    + b"\n"
+    + (ROOT / "docs/rustore/russian_trusted_root_ca.pem").read_bytes()
+)
+atexit.register(lambda: _CA_BUNDLE.unlink(missing_ok=True))
+os.environ["REQUESTS_CA_BUNDLE"] = str(_CA_BUNDLE)
+
 import requests
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 
 BASE = "https://public-api-m.rustore.ru"
-ROOT = Path(__file__).resolve().parents[1]
 META = json.loads((ROOT / "docs/rustore/metadata.json").read_text(encoding="utf-8"))
 PKG = META["packageName"]
 
