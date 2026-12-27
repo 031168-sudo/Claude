@@ -3,6 +3,9 @@ name: ASC inspect
 # Ручной отчёт о состоянии карточки Alfanomy в App Store Connect.
 on:
   workflow_dispatch:
+  push:
+    branches: [ release/2.0 ]
+    paths: [ '.github/asc-inspect-trigger.txt' ]
 
 jobs:
   inspect:
