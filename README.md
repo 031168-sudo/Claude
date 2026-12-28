@@ -39,6 +39,15 @@ CI (`.github/workflows/android.yml`) собирает APK на каждый пу
 `.github/asc-store-trigger.txt`: `prepare` или `submit`). Состояние карточки —
 `.github/workflows/asc-inspect.yml` (`tools/asc_inspect.py`).
 
+Статистика App Store (Sales & Trends) за всё время —
+`.github/workflows/asc-sales.yml` (`tools/asc_sales.py`; режим в
+`.github/asc-sales-trigger.txt`: `all` или `probe`, также запускается вручную
+через Actions → ASC sales → Run workflow). Нужен секрет `ASC_VENDOR_NUMBER`:
+App Store Connect → Payments and Financial Reports → `Vendor #` вверху слева
+под названием юрлица. Скрипт берёт годовые отчёты за старые годы и дневные
+за последний год, складывает без двойного счёта; итог — в Summary прогона и
+в артефакте `asc-sales-report`.
+
 ## RuStore
 
 Публикация в RuStore идёт через Public API: `.github/workflows/rustore.yml`

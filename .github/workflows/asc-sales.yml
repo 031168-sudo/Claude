@@ -1,0 +1,43 @@
+name: ASC sales
+
+# Статистика App Store (Sales & Trends) за всё время.
+# Запуск: изменить .github/asc-sales-trigger.txt (первое слово — all или probe)
+# и запушить в release/2.0, либо вручную Actions -> ASC sales -> Run workflow.
+# Нужны секреты ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, ASC_VENDOR_NUMBER.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ release/2.0 ]
+    paths: [ '.github/asc-sales-trigger.txt' ]
+
+jobs:
+  sales:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch App Store sales reports
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_VENDOR_NUMBER: ${{ secrets.ASC_VENDOR_NUMBER }}
+        run: |
+          if [ -z "$ASC_VENDOR_NUMBER" ]; then
+            echo "::error::Нужен секрет ASC_VENDOR_NUMBER: App Store Connect -> Payments and Financial Reports -> Vendor # под названием юрлица (Settings -> Secrets and variables -> Actions -> New repository secret)"
+            exit 1
+          fi
+          MODE=all
+          if [ -f .github/asc-sales-trigger.txt ]; then
+            MODE=$(head -1 .github/asc-sales-trigger.txt | awk '{print $1}')
+          fi
+          echo "mode=$MODE"
+          pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || pip3 install --quiet pyjwt cryptography requests
+          python3 tools/asc_sales.py "$MODE"
+      - name: Upload sales report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asc-sales-report
+          path: .artifacts/asc-sales/
+          if-no-files-found: ignore
+          retention-days: 14

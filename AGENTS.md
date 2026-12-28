@@ -44,6 +44,13 @@
 `docs/rustore/`. В App Store — `.github/workflows/asc-store.yml` +
 `tools/asc_store.py` (`.github/asc-store-trigger.txt`), состояние —
 `asc-inspect.yml`; секреты `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
+Статистика App Store — `.github/workflows/asc-sales.yml` +
+`tools/asc_sales.py` (`.github/asc-sales-trigger.txt`: `all` / `probe`,
+или Actions → ASC sales → Run workflow), секрет `ASC_VENDOR_NUMBER`
+(ASC → Payments and Financial Reports → `Vendor #` под названием юрлица).
+Дневные отчёты Apple хранит 1 год, годовые — бессрочно: старые годы берутся
+из `YEARLY`, последний год — из `DAILY`, без двойного счёта. Итог — в Summary
+прогона и в артефакте `asc-sales-report` (CSV + summary).
 
 `.github/workflows/ios.yml` — macOS-раннер (`macos-15`), собирает подписанный
 IPA. В TestFlight уходит по галочке при ручном запуске или когда изменён
