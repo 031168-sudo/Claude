@@ -49,8 +49,10 @@
 или Actions → ASC sales → Run workflow), секрет `ASC_VENDOR_NUMBER`
 (ASC → Payments and Financial Reports → `Vendor #` под названием юрлица).
 Дневные отчёты Apple хранит 1 год, годовые — бессрочно: старые годы берутся
-из `YEARLY`, последний год — из `DAILY`, без двойного счёта. Итог — в Summary
-прогона и в артефакте `asc-sales-report` (CSV + summary).
+из `YEARLY`, последний год — из `DAILY`, без двойного счёта. В отчёте vendor
+приходят все приложения аккаунта (в т.ч. старое AlfaSputnik `969076530`),
+поэтому строки фильтруются по `Apple Identifier` = `6814783331`. Итог — в
+Summary прогона и в артефакте `asc-sales-report` (CSV + summary).
 
 `.github/workflows/ios.yml` — macOS-раннер (`macos-15`), собирает подписанный
 IPA. В TestFlight уходит по галочке при ручном запуске или когда изменён

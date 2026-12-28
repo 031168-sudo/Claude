@@ -237,11 +237,20 @@ def parse_us_date(value):
     return None
 
 
+def filter_for_app(rows, app_id):
+    target = str(app_id).strip()
+    return [
+        row
+        for row in rows
+        if (row.get("Apple Identifier") or "").strip() == target
+    ]
+
+
 def collect_all_time(client):
     today = datetime.now(timezone.utc).date()
     yesterday = today - timedelta(days=1)
-    _, first_date = earliest_app_date(client)
-    print(f"Первая версия в ASC создана: {first_date}; сегодня {today}")
+    app_id, first_date = earliest_app_date(client)
+    print(f"App ID: {app_id}; первая версия в ASC создана: {first_date}; сегодня {today}")
 
     if first_date > yesterday:
         return [], {"daily_ok": 0, "daily_missing": 0, "yearly_ok": 0, "yearly_missing": 0}
@@ -267,6 +276,7 @@ def collect_all_time(client):
             stats["yearly_missing"] += 1
             print(f"  YEARLY {year}: отчёта нет (404)")
             continue
+        report = filter_for_app(report, app_id)
         stats["yearly_ok"] += 1
         completed_years_ok.add(year)
         for row in report:
@@ -290,6 +300,7 @@ def collect_all_time(client):
         if report is None:
             stats["daily_missing"] += 1
         else:
+            report = filter_for_app(report, app_id)
             stats["daily_ok"] += 1
             for row in report:
                 row["_report_frequency"] = "DAILY"
@@ -304,11 +315,13 @@ def collect_all_time(client):
 
 def collect_probe(client):
     yesterday = datetime.now(timezone.utc).date() - timedelta(days=1)
+    app_id, _ = earliest_app_date(client)
     report = client.get_report("DAILY", yesterday.isoformat())
     if report is None:
         print(f"DAILY {yesterday}: отчёта нет (404) — доступа/данных за вчера нет")
         return [], {"probe_date": yesterday.isoformat()}
-    print(f"DAILY {yesterday}: строк {len(report)}")
+    report = filter_for_app(report, app_id)
+    print(f"DAILY {yesterday}: строк по нашему приложению {len(report)}")
     if report:
         print("колонки:", ", ".join(report[0].keys()))
         for row in report[:10]:

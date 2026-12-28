@@ -45,8 +45,9 @@ CI (`.github/workflows/android.yml`) собирает APK на каждый пу
 через Actions → ASC sales → Run workflow). Нужен секрет `ASC_VENDOR_NUMBER`:
 App Store Connect → Payments and Financial Reports → `Vendor #` вверху слева
 под названием юрлица. Скрипт берёт годовые отчёты за старые годы и дневные
-за последний год, складывает без двойного счёта; итог — в Summary прогона и
-в артефакте `asc-sales-report`.
+за последний год, складывает без двойного счёта и оставляет только строки
+Alfanomy (`Apple Identifier` `6814783331`, остальные приложения vendor
+отбрасываются); итог — в Summary прогона и в артефакте `asc-sales-report`.
 
 ## RuStore
 
